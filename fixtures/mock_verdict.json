@@ -1,0 +1,7 @@
+{
+  "agent": "mock-panelist",
+  "verdict": "CONDITIONAL GO",
+  "summary": "This is a fixture response used for offline development.",
+  "confidence": 0.7,
+  "conditions": ["Validate demand with 10 user interviews"]
+}
