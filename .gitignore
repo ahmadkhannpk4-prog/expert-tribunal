@@ -1,0 +1,12 @@
+# Virtual environment — rebuilt locally, never committed
+.venv/
+
+# Python auto-generated caches
+__pycache__/
+*.pyc
+
+# Local LLM response cache (generated at runtime)
+cache/
+
+# Local secrets — API keys go in .env locally, never in git
+.env
