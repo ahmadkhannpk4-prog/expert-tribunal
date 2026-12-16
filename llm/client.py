@@ -71,7 +71,7 @@ def _call_groq(prompt: str) -> dict:
 def _call_gemini(prompt: str) -> dict:
     key = os.environ["GEMINI_API_KEY"]
     resp = _post_with_retry(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
         params={"key": key},
         json={
             "contents": [{"parts": [{"text": prompt}]}],
