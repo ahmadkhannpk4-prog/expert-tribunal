@@ -12,6 +12,7 @@ cache/
 runs/*
 !runs/real-run-solar-backpack.json
 !runs/real-run-study-rooms.json
+!runs/real-run-farm-to-restaurant.json
 
 # Local secrets — API keys go in .env locally, never in git
 .env
