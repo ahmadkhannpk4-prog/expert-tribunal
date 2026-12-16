@@ -8,8 +8,9 @@ __pycache__/
 # Local LLM response cache (generated at runtime)
 cache/
 
-# Generated run dossiers (demo runs get copied to demo_runs/ later)
-runs/
+# Generated run dossiers — except the demo file needed by Demo Mode
+runs/*
+!runs/real-run-solar-backpack.json
 
 # Local secrets — API keys go in .env locally, never in git
 .env
