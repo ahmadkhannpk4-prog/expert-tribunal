@@ -1,4 +1,4 @@
-"""Expert Tribunal - Gradio UI.
+"""Expert Tribunal - Streamlit UI.
 
 Run live:  idea -> full pipeline -> rendered dossier.
 Demo Mode: replays a saved JSON dossier from runs/ with zero network calls.
@@ -7,7 +7,7 @@ import asyncio
 import json
 from pathlib import Path
 
-import gradio as gr
+import streamlit as st
 
 from orchestrator.pipeline import run_full_tribunal, save_dossier
 
@@ -85,25 +85,22 @@ def run_tribunal(idea: str, demo_mode: bool) -> str:
     return render(dossier)
 
 
-with gr.Blocks(title="Expert Tribunal") as demo:
-    gr.Markdown(
-        "# Expert Tribunal\n"
-        "Type a business idea. Five expert agents, a debate with HP, "
-        "a blind judge, and a reliability score."
-    )
-    idea_box = gr.Textbox(
-        label="Business idea or problem",
-        placeholder="e.g. a solar-powered backpack that charges your laptop while you walk",
-        lines=3,
-    )
-    demo_toggle = gr.Checkbox(
-        label="Demo Mode — replay a saved run (no network)", value=False
-    )
-    run_btn = gr.Button("Run live", variant="primary")
-    output = gr.Markdown()
+st.set_page_config(page_title="Expert Tribunal", page_icon="⚖️")
 
-    run_btn.click(fn=run_tribunal, inputs=[idea_box, demo_toggle], outputs=output)
+st.title("Expert Tribunal")
+st.write(
+    "Type a business idea. Five expert agents, a debate with HP, "
+    "a blind judge, and a reliability score."
+)
 
+idea_box = st.text_area(
+    "Business idea or problem",
+    placeholder="e.g. a solar-powered backpack that charges your laptop while you walk",
+    height=100,
+)
+demo_toggle = st.checkbox("Demo Mode — replay a saved run (no network)", value=False)
 
-if __name__ == "__main__":
-    demo.launch(server_name="0.0.0.0", server_port=7860)
+if st.button("Run live", type="primary"):
+    with st.spinner("Running the tribunal..."):
+        output = run_tribunal(idea_box, demo_toggle)
+    st.markdown(output)
