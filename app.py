@@ -21,7 +21,13 @@ except Exception:
 from orchestrator.pipeline import run_full_tribunal, save_dossier
 
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
-DEMO_FILE = RUNS_DIR / "real-run-solar-backpack.json"
+
+
+def list_demo_runs() -> list[str]:
+    """All saved demo dossiers in runs/ named real-run-*.json."""
+    if not RUNS_DIR.exists():
+        return []
+    return sorted(p.name for p in RUNS_DIR.glob("real-run-*.json"))
 
 
 def render(dossier: dict) -> str:
@@ -75,12 +81,16 @@ def render(dossier: dict) -> str:
     return "\n\n".join(parts)
 
 
-def run_tribunal(idea: str, demo_mode: bool) -> str:
+def run_tribunal(idea: str, demo_mode: bool, demo_file: str | None) -> str:
     """Button handler: live run or Demo Mode replay."""
     if demo_mode:
-        if not DEMO_FILE.exists():
-            return f"Demo file not found: {DEMO_FILE}"
-        return render(json.loads(DEMO_FILE.read_text(encoding="utf-8")))
+        name = demo_file or (list_demo_runs()[0] if list_demo_runs() else None)
+        if not name:
+            return "Demo file not found — no saved runs in runs/."
+        path = RUNS_DIR / name
+        if not path.exists():
+            return f"Demo file not found: {path}"
+        return render(json.loads(path.read_text(encoding="utf-8")))
 
     idea = (idea or "").strip()
     if not idea:
@@ -107,9 +117,17 @@ idea_box = st.text_area(
     placeholder="e.g. a solar-powered backpack that charges your laptop while you walk",
     height=100,
 )
+
+demo_options = list_demo_runs()
 demo_toggle = st.checkbox("Demo Mode — replay a saved run (no network)", value=False)
+demo_choice = st.selectbox(
+    "Saved run to replay",
+    demo_options,
+    disabled=not demo_toggle,
+    help="Only used when Demo Mode is ticked.",
+) if demo_options else None
 
 if st.button("Run live", type="primary"):
     with st.spinner("Running the tribunal..."):
-        output = run_tribunal(idea_box, demo_toggle)
+        output = run_tribunal(idea_box, demo_toggle, demo_choice)
     st.markdown(output)
