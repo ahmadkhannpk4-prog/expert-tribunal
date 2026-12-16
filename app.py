@@ -4,10 +4,19 @@ Run live:  idea -> full pipeline -> rendered dossier.
 Demo Mode: replays a saved JSON dossier from runs/ with zero network calls.
 """
 import asyncio
+import os
 import json
 from pathlib import Path
 
 import streamlit as st
+
+# Streamlit Cloud exposes secrets via st.secrets; copy into os.environ
+# so llm/client.py can find the API keys the same way it does locally.
+try:
+    for _k, _v in st.secrets.items():
+        os.environ.setdefault(_k, str(_v))
+except Exception:
+    pass
 
 from orchestrator.pipeline import run_full_tribunal, save_dossier
 
