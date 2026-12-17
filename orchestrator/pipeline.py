@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+from llm.client import reset_telemetry, get_telemetry
 from .panel import run_panel
 from .debate import run_debate
 from .judge import run_judge
@@ -12,6 +13,8 @@ RUNS_DIR = Path(__file__).resolve().parent.parent / "runs"
 
 async def run_full_tribunal(idea: str) -> dict:
     """Run the whole thing and return a structured dossier."""
+    reset_telemetry()
+
     panel = await run_panel(idea)
     debate = await run_debate(idea, panel)
     verdict = await run_judge(idea, debate)
@@ -26,6 +29,7 @@ async def run_full_tribunal(idea: str) -> dict:
         "debate": debate,
         "verdict": verdict,
         "reliability": reliability,
+        "telemetry": get_telemetry(),
     }
 
 

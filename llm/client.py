@@ -8,6 +8,9 @@ Order when complete(prompt) is called:
      with backoff (honoring Retry-After if the server sends one).
   3. If nothing succeeded, fall back to the offline mock WITHOUT caching it,
      so mock fixtures can never poison the real cache.
+
+Telemetry (in-process counters) records how a run was actually served so the
+UI can show cache hits vs. real provider calls vs. mock fallbacks.
 """
 import os
 import json
@@ -21,6 +24,24 @@ from .mock import mock_complete
 TIMEOUT_SECONDS = 12
 MAX_ATTEMPTS = 3
 BACKOFF_SECONDS = 10
+
+TELEMETRY = {
+    "cache_hits": 0,
+    "provider_calls": 0,
+    "provider_failures": 0,
+    "mock_fallbacks": 0,
+}
+
+
+def reset_telemetry() -> None:
+    """Zero all counters. Call at the start of each run."""
+    for k in TELEMETRY:
+        TELEMETRY[k] = 0
+
+
+def get_telemetry() -> dict:
+    """Return a snapshot copy of the counters."""
+    return dict(TELEMETRY)
 
 
 def _load_dotenv() -> None:
@@ -105,6 +126,7 @@ def complete(prompt: str) -> dict:
     """Return a JSON dict from an LLM. Cache -> providers -> mock (mock NOT cached)."""
     cached = cache_get(prompt)
     if cached is not None:
+        TELEMETRY["cache_hits"] += 1
         return cached
 
     attempted = False
@@ -115,8 +137,10 @@ def complete(prompt: str) -> dict:
         try:
             response = caller(prompt)
             cache_set(prompt, response)
+            TELEMETRY["provider_calls"] += 1
             return response
         except Exception as e:
+            TELEMETRY["provider_failures"] += 1
             print(f"[llm.client] {name} failed: {e}")
 
     if not attempted:
@@ -124,4 +148,5 @@ def complete(prompt: str) -> dict:
     else:
         print("[llm.client] All configured providers failed — using mock (not cached)")
 
+    TELEMETRY["mock_fallbacks"] += 1
     return mock_complete(prompt)

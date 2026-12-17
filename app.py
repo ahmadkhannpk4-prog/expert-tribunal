@@ -85,6 +85,14 @@ def render(dossier: dict) -> str:
         f"flipped **{inj.get('flipped')}** "
         f"({inj.get('baseline_verdict')} → {inj.get('injected_verdict')})"
     )
+    t = dossier.get("telemetry", {}) or {}
+    parts.append("## Telemetry")
+    parts.append(
+        f"- Cache hits: **{t.get('cache_hits', '?')}** | "
+        f"Provider calls: **{t.get('provider_calls', '?')}** | "
+        f"Provider failures: **{t.get('provider_failures', '?')}** | "
+        f"Mock fallbacks: **{t.get('mock_fallbacks', '?')}**"
+    )
     return "\n\n".join(parts)
 
 
