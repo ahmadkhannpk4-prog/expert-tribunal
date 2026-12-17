@@ -22,6 +22,7 @@ from orchestrator.pipeline import run_full_tribunal, save_dossier
 
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
 HISTORY_FILE = RUNS_DIR / "history.json"
+ABLATION_FILE = RUNS_DIR / "ablation.json"
 
 
 def load_history(max_items: int = 10) -> list[dict]:
@@ -123,6 +124,24 @@ def render(dossier: dict) -> str:
         f"Mock fallbacks: **{t.get('mock_fallbacks', '?')}** | "
         f"Validation retries: **{t.get('validation_retries', 0)}**"
     )
+    try:
+        abl = json.loads(ABLATION_FILE.read_text(encoding="utf-8"))
+        match = next((x for x in abl if x.get("idea") == dossier.get("idea")), None)
+        if match:
+            parts.append("## Ablation — Single-LLM baseline vs Tribunal")
+            parts.append(
+                f"- Baseline verdict: **{match.get('baseline_verdict')}** | "
+                f"Tribunal verdict: **{match.get('tribunal_verdict')}** | "
+                f"differed: **{not match.get('agreed')}**"
+            )
+        if abl:
+            differed = sum(1 for x in abl if not x.get("agreed"))
+            parts.append(
+                f"- Across {len(abl)} demo ideas, verdict differed in "
+                f"**{differed}/{len(abl)}**"
+            )
+    except Exception:
+        pass
     return "\n\n".join(parts)
 
 
