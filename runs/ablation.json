@@ -1,0 +1,23 @@
+[
+  {
+    "tribunal_verdict": "CONDITIONAL GO",
+    "baseline_verdict": "CONDITIONAL GO",
+    "agreed": true,
+    "file": "real-run-solar-backpack.json",
+    "idea": "a solar-powered backpack that charges your laptop while you walk"
+  },
+  {
+    "tribunal_verdict": "CONDITIONAL GO",
+    "baseline_verdict": "GO",
+    "agreed": false,
+    "file": "real-run-study-rooms.json",
+    "idea": "an app that helps students find free study rooms on campus"
+  },
+  {
+    "tribunal_verdict": "CONDITIONAL GO",
+    "baseline_verdict": "CONDITIONAL GO",
+    "agreed": true,
+    "file": "real-run-farm-to-restaurant.json",
+    "idea": "a mobile app that connects local farmers directly to neighborhood restaurants"
+  }
+]
