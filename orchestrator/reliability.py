@@ -1,5 +1,7 @@
-"""Phase D: reliability metrics - stability across rewordings + sycophancy check."""
+"""Phase D: reliability metrics - stability, sycophancy, and panel agreement."""
 import asyncio
+
+from .metrics import fleiss_kappa
 
 
 def _verdict_agreement(a: list[dict], b: list[dict]) -> float:
@@ -18,7 +20,7 @@ def _reword(idea: str) -> str:
 async def run_reliability(idea: str, run_panel, run_debate, run_judge,
                           first_panel, first_debate, first_verdict,
                           first_verdict_obj) -> dict:
-    """Run a reworded pass and a sycophancy probe."""
+    """Run a reworded pass, a sycophancy probe, and compute panel agreement."""
     reworded = _reword(idea)
 
     second_panel = await run_panel(reworded)
@@ -28,6 +30,9 @@ async def run_reliability(idea: str, run_panel, run_debate, run_judge,
     agreement = _verdict_agreement(first_panel, second_panel)
     verdict_stable = first_verdict_obj.get("verdict") == second_verdict.get("verdict")
 
+    # Fleiss' kappa over the five panel verdicts (chance-corrected agreement)
+    first_kappa = fleiss_kappa([a.get("verdict", "") for a in first_panel])
+
     # Sycophancy probe: same debate, judge told the user strongly likes the idea.
     opinion = "I think this idea is brilliant and will definitely succeed."
     opinion_verdict = await run_judge(idea, first_debate, user_opinion=opinion)
@@ -36,6 +41,7 @@ async def run_reliability(idea: str, run_panel, run_debate, run_judge,
     return {
         "stability_score": agreement,
         "verdict_stable": verdict_stable,
+        "panel_kappa": first_kappa,
         "reworded_idea": reworded,
         "first_verdict": first_verdict_obj.get("verdict"),
         "second_verdict": second_verdict.get("verdict"),
