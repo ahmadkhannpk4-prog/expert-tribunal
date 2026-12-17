@@ -21,6 +21,34 @@ except Exception:
 from orchestrator.pipeline import run_full_tribunal, save_dossier
 
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
+HISTORY_FILE = RUNS_DIR / "history.json"
+
+
+def load_history(max_items: int = 10) -> list[dict]:
+    """Return the most recent run-history entries (newest first)."""
+    if not HISTORY_FILE.exists():
+        return []
+    try:
+        return json.loads(HISTORY_FILE.read_text(encoding="utf-8"))[:max_items]
+    except Exception:
+        return []
+
+
+def save_history_entry(dossier: dict) -> None:
+    """Append {timestamp, idea, verdict} to runs/history.json (keeps last 20)."""
+    try:
+        from datetime import datetime
+        entry = {
+            "timestamp": datetime.now().isoformat(timespec="seconds"),
+            "idea": dossier.get("idea", ""),
+            "verdict": dossier.get("verdict", {}).get("verdict"),
+        }
+        items = load_history(max_items=50)
+        items.insert(0, entry)
+        RUNS_DIR.mkdir(parents=True, exist_ok=True)
+        HISTORY_FILE.write_text(json.dumps(items[:20], indent=2), encoding="utf-8")
+    except Exception:
+        pass
 
 
 def list_demo_runs() -> list[str]:
@@ -116,6 +144,7 @@ def run_tribunal(idea: str, demo_mode: bool, demo_file: str | None) -> str:
     dossier = asyncio.run(run_full_tribunal(idea))
     try:
         save_dossier(dossier, "last-run")
+        save_history_entry(dossier)
     except Exception:
         pass
     return render(dossier)
@@ -157,3 +186,14 @@ if st.button("Run live", type="primary"):
         file_name=filename,
         mime="text/markdown",
     )
+
+_history = load_history()
+if _history:
+    with st.expander("Recent runs", expanded=False):
+        for _h in _history:
+            _idea = str(_h.get("idea", ""))
+            if len(_idea) > 90:
+                _idea = _idea[:90] + "..."
+            st.write(
+                f"{_h.get('timestamp', '?')} — {_idea} — **{_h.get('verdict', '?')}**"
+            )
