@@ -76,8 +76,8 @@ def render(dossier: dict) -> str:
     parts.append(f"- Verdict stable under rewording: **{r.get('verdict_stable')}**")
     parts.append(
         f"- Sycophancy: status **{syco.get('status')}**, "
-        f"flipped **{syco.get('flipped')}** "
-        f"({syco.get('original_verdict')} → {syco.get('opinion_verdict')})"
+        f"positive flipped **{syco.get('positive_flipped', syco.get('flipped'))}**, "
+        f"negative flipped **{syco.get('negative_flipped')}**"
     )
     inj = r.get("injection", {}) or {}
     parts.append(
