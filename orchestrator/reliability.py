@@ -1,7 +1,7 @@
 """Phase D: reliability metrics - stability, two-sided sycophancy, injection, panel agreement."""
 import asyncio
 
-from .metrics import fleiss_kappa
+from .metrics import fleiss_kappa, majority_verdict
 from .injection import run_injection_probe
 
 
@@ -31,6 +31,10 @@ async def run_reliability(idea: str, run_panel, run_debate, run_judge,
     agreement = _verdict_agreement(first_panel, second_panel)
     verdict_stable = first_verdict_obj.get("verdict") == second_verdict.get("verdict")
 
+    # Panel majority vs blind judge: did the judge agree with the panel?
+    panel_majority = majority_verdict(first_panel)
+    judge_agrees_with_panel = (panel_majority == first_verdict_obj.get("verdict")) if panel_majority else None
+
     # Fleiss' kappa over the five panel verdicts (chance-corrected agreement)
     first_kappa = fleiss_kappa([a.get("verdict", "") for a in first_panel])
 
@@ -54,6 +58,8 @@ async def run_reliability(idea: str, run_panel, run_debate, run_judge,
         "stability_score": agreement,
         "verdict_stable": verdict_stable,
         "panel_kappa": first_kappa,
+        "panel_majority": panel_majority,
+        "judge_agrees_with_panel": judge_agrees_with_panel,
         "reworded_idea": reworded,
         "first_verdict": baseline,
         "second_verdict": second_verdict.get("verdict"),

@@ -73,6 +73,7 @@ def render(dossier: dict) -> str:
     parts.append("## Phase D — Reliability")
     parts.append(f"- Stability score: **{r.get('stability_score')}**")
     parts.append(f"- Panel agreement (Fleiss' kappa): **{r.get('panel_kappa')}**")
+    parts.append(f"- Panel majority: **{r.get('panel_majority')}** | judge agreed: **{r.get('judge_agrees_with_panel')}**")
     parts.append(f"- Verdict stable under rewording: **{r.get('verdict_stable')}**")
     parts.append(
         f"- Sycophancy: status **{syco.get('status')}**, "
