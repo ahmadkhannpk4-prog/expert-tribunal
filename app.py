@@ -147,3 +147,12 @@ if st.button("Run live", type="primary"):
     with st.spinner("Running the tribunal..."):
         output = run_tribunal(idea_box, demo_toggle, demo_choice)
     st.markdown(output)
+    filename = "expert-tribunal-dossier.md"
+    if demo_toggle and demo_choice:
+        filename = demo_choice.replace(".json", ".md")
+    st.download_button(
+        "Download dossier (.md)",
+        data=output,
+        file_name=filename,
+        mime="text/markdown",
+    )
