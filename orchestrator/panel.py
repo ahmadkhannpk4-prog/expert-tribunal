@@ -1,6 +1,6 @@
 """Phase A: five expert agents analyze the idea in parallel."""
 import asyncio
-from llm.client import complete
+from llm.validation import complete_checked
 
 AGENT_DEFINITIONS = [
     (
@@ -38,7 +38,7 @@ async def _run_agent(role: str, system_prompt: str, idea: str) -> dict:
         "summary (2-3 sentences), confidence (0-1), "
         "and conditions (list of strings)."
     )
-    result = await asyncio.to_thread(complete, prompt)
+    result = await asyncio.to_thread(complete_checked, prompt)
     return {"role": role, **result}
 
 

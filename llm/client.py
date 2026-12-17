@@ -30,6 +30,7 @@ TELEMETRY = {
     "provider_calls": 0,
     "provider_failures": 0,
     "mock_fallbacks": 0,
+    "validation_retries": 0,
 }
 
 

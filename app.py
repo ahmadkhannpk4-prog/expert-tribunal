@@ -91,7 +91,8 @@ def render(dossier: dict) -> str:
         f"- Cache hits: **{t.get('cache_hits', '?')}** | "
         f"Provider calls: **{t.get('provider_calls', '?')}** | "
         f"Provider failures: **{t.get('provider_failures', '?')}** | "
-        f"Mock fallbacks: **{t.get('mock_fallbacks', '?')}**"
+        f"Mock fallbacks: **{t.get('mock_fallbacks', '?')}** | "
+        f"Validation retries: **{t.get('validation_retries', 0)}**"
     )
     return "\n\n".join(parts)
 
