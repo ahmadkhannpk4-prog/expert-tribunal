@@ -2,14 +2,14 @@
 
 A semaphore caps concurrent LLM calls at 3 so the five agents don't fire a
 burst of 5 simultaneous requests at the provider (which triggers free-tier
-429 rate limits). All five still run concurrently in the asyncio sense;
-only the network calls are throttled.
+429 rate limits). The semaphore is created inside run_panel() so it belongs
+to the current asyncio event loop — creating it at import time breaks when
+asyncio.run() is called more than once (which Streamlit does on every click).
 """
 import asyncio
 from llm.validation import complete_checked
 
 MAX_CONCURRENT_CALLS = 3
-_LIMITER = asyncio.Semaphore(MAX_CONCURRENT_CALLS)
 
 AGENT_DEFINITIONS = [
     (
@@ -39,7 +39,8 @@ AGENT_DEFINITIONS = [
 ]
 
 
-async def _run_agent(role: str, system_prompt: str, idea: str) -> dict:
+async def _run_agent(role: str, system_prompt: str, idea: str,
+                     limiter: asyncio.Semaphore) -> dict:
     prompt = (
         f"{system_prompt}\n\n"
         f"Business idea: {idea}\n\n"
@@ -47,15 +48,16 @@ async def _run_agent(role: str, system_prompt: str, idea: str) -> dict:
         "summary (2-3 sentences), confidence (0-1), "
         "and conditions (list of strings)."
     )
-    async with _LIMITER:
+    async with limiter:
         result = await asyncio.to_thread(complete_checked, prompt)
     return {"role": role, **result}
 
 
 async def run_panel(idea: str) -> list[dict]:
     """Run all five agents in parallel (max 3 LLM calls at once)."""
+    limiter = asyncio.Semaphore(MAX_CONCURRENT_CALLS)
     tasks = [
-        _run_agent(role, sys_prompt, idea)
+        _run_agent(role, sys_prompt, idea, limiter)
         for role, sys_prompt in AGENT_DEFINITIONS
     ]
     return await asyncio.gather(*tasks)
