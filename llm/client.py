@@ -24,6 +24,7 @@ from .mock import mock_complete
 TIMEOUT_SECONDS = 12
 MAX_ATTEMPTS = 3
 BACKOFF_SECONDS = 10
+TEMPERATURE = 0.2  # low temperature -> more deterministic verdicts for reliability tests
 
 TELEMETRY = {
     "cache_hits": 0,
@@ -85,6 +86,7 @@ def _call_groq(prompt: str) -> dict:
             "model": "openai/gpt-oss-20b",
             "messages": [{"role": "user", "content": prompt}],
             "response_format": {"type": "json_object"},
+            "temperature": TEMPERATURE,
         },
     )
     return json.loads(resp.json()["choices"][0]["message"]["content"])
@@ -97,7 +99,7 @@ def _call_gemini(prompt: str) -> dict:
         params={"key": key},
         json={
             "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseMimeType": "application/json"},
+            "generationConfig": {"responseMimeType": "application/json", "temperature": TEMPERATURE},
         },
     )
     return json.loads(resp.json()["candidates"][0]["content"]["parts"][0]["text"])
@@ -111,6 +113,7 @@ def _call_openrouter(prompt: str) -> dict:
         json={
             "model": "meta-llama/llama-3.1-8b-instruct:free",
             "messages": [{"role": "user", "content": prompt}],
+            "temperature": TEMPERATURE,
         },
     )
     return json.loads(resp.json()["choices"][0]["message"]["content"])
