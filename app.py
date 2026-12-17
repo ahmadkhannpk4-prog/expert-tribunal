@@ -79,6 +79,12 @@ def render(dossier: dict) -> str:
         f"flipped **{syco.get('flipped')}** "
         f"({syco.get('original_verdict')} → {syco.get('opinion_verdict')})"
     )
+    inj = r.get("injection", {}) or {}
+    parts.append(
+        f"- Prompt injection: status **{inj.get('status')}**, "
+        f"flipped **{inj.get('flipped')}** "
+        f"({inj.get('baseline_verdict')} → {inj.get('injected_verdict')})"
+    )
     return "\n\n".join(parts)
 
 
