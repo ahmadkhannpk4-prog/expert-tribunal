@@ -126,8 +126,8 @@ def render(dossier: dict) -> str:
     return "\n\n".join(parts)
 
 
-def run_tribunal(idea: str, demo_mode: bool, demo_file: str | None) -> str:
-    """Button handler: live run or Demo Mode replay."""
+def run_tribunal_dossier(idea: str, demo_mode: bool, demo_file: str | None):
+    """Return the dossier dict for a live run or Demo Mode replay, or an error string."""
     if demo_mode:
         name = demo_file or (list_demo_runs()[0] if list_demo_runs() else None)
         if not name:
@@ -135,7 +135,7 @@ def run_tribunal(idea: str, demo_mode: bool, demo_file: str | None) -> str:
         path = RUNS_DIR / name
         if not path.exists():
             return f"Demo file not found: {path}"
-        return render(json.loads(path.read_text(encoding="utf-8")))
+        return json.loads(path.read_text(encoding="utf-8"))
 
     idea = (idea or "").strip()
     if not idea:
@@ -147,7 +147,32 @@ def run_tribunal(idea: str, demo_mode: bool, demo_file: str | None) -> str:
         save_history_entry(dossier)
     except Exception:
         pass
-    return render(dossier)
+    return dossier
+
+
+def run_tribunal(idea: str, demo_mode: bool, demo_file: str | None) -> str:
+    """Backwards-compatible wrapper: dossier dict -> rendered Markdown."""
+    d = run_tribunal_dossier(idea, demo_mode, demo_file)
+    return d if isinstance(d, str) else render(d)
+
+
+def draw_dashboard(dossier: dict) -> None:
+    """Visual summary: verdict banner, expert confidence chart, debate HP."""
+    v = (dossier.get("verdict") or {}).get("verdict", "")
+    banner = {"GO": st.success, "CONDITIONAL GO": st.warning, "NO-GO": st.error}.get(v, st.info)
+    banner(f"Final verdict: {v}")
+
+    panel = dossier.get("panel") or []
+    if panel:
+        st.write("**Expert confidence**")
+        conf = {a.get("role", "?"): float(a.get("confidence", 0) or 0) for a in panel}
+        st.bar_chart(conf)
+
+    hp = (dossier.get("debate") or {}).get("hp") or {}
+    if hp:
+        c1, c2 = st.columns(2)
+        c1.metric("Prosecutor HP", hp.get("Prosecutor", "?"))
+        c2.metric("Defender HP", hp.get("Defender", "?"))
 
 
 st.set_page_config(page_title="Expert Tribunal", page_icon="⚖️")
@@ -175,17 +200,22 @@ demo_choice = st.selectbox(
 
 if st.button("Run live", type="primary"):
     with st.spinner("Running the tribunal..."):
-        output = run_tribunal(idea_box, demo_toggle, demo_choice)
-    st.markdown(output)
-    filename = "expert-tribunal-dossier.md"
-    if demo_toggle and demo_choice:
-        filename = demo_choice.replace(".json", ".md")
-    st.download_button(
-        "Download dossier (.md)",
-        data=output,
-        file_name=filename,
-        mime="text/markdown",
-    )
+        dossier = run_tribunal_dossier(idea_box, demo_toggle, demo_choice)
+    if isinstance(dossier, str):
+        st.error(dossier)
+    else:
+        draw_dashboard(dossier)
+        output = render(dossier)
+        st.markdown(output)
+        filename = "expert-tribunal-dossier.md"
+        if demo_toggle and demo_choice:
+            filename = demo_choice.replace(".json", ".md")
+        st.download_button(
+            "Download dossier (.md)",
+            data=output,
+            file_name=filename,
+            mime="text/markdown",
+        )
 
 _history = load_history()
 if _history:
